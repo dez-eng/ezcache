@@ -1,0 +1,10 @@
+services:
+  ezcache:
+    build: .
+    image: ezcache:local
+    ports:
+      - "8080:80"
+    environment:
+      # Local stand-in for the per-team GZCTF dynamic flag.
+      GZCTF_FLAG: "flag{local_test_only}"
+    restart: unless-stopped
