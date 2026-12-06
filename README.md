@@ -1,4 +1,4 @@
-# ezcache
+﻿# ezcache
 
 A tiny PHP cache service used as an **easy PHP code audit** challenge.
 Flag lives in `/flag`; the app never reads it directly.
@@ -23,8 +23,7 @@ under `/var/www/html/cache/`.
    with `../`.
 4. The single-pass `preg_replace('/<\?php/i', '', $data, 1)` can be bypassed by
    nesting the tag (`<?php<?php ...`).
-5. The written `.php` file lands in the Apache docroot → command execution →
-   `cat /flag`.
+5. The written `.php` file lands in the Apache docroot 鈫?command execution 鈫?   `cat /flag`.
 
 Full walkthrough: [WRITEUP.md](WRITEUP.md). Reference solver: [exploit/solve.py](exploit/solve.py).
 
@@ -42,44 +41,47 @@ Expected: the solver prints the contents of `/flag`
 
 ```bash
 docker build -t ezcache:latest .
-docker tag ezcache:latest ghcr.io/<owner>/ezcache:latest
-docker push ghcr.io/<owner>/ezcache:latest
+docker tag ezcache:latest ghcr.io/dez-eng/ezcache:latest
+docker push ghcr.io/dez-eng/ezcache:latest
 ```
 
 `.github/workflows/docker.yml` does this automatically on every push to `main`
-and on tags, publishing `ghcr.io/<owner>/ezcache:latest`. The workflow needs
+and on tags, publishing `ghcr.io/dez-eng/ezcache:latest`. The workflow needs
 `packages: write` (already set) and the repository must allow Actions to push
 to GHCR; the resulting package can stay private if GZCTF is given a registry
 credential, or be made public.
 
 ## GZCTF configuration
 
-Admin → Games → *your game* → Challenges → **Add**:
+Admin 鈫?Games 鈫?*your game* 鈫?Challenges 鈫?**Add**:
 
 | Field | Value |
 | --- | --- |
 | Title | `ezcache` |
 | Category | `Web` |
-| Type | **Container** (dynamic flag) |
-| Image | `ghcr.io/<owner>/ezcache:latest` |
+| Type | **DynamicContainer** (per-team container + dynamic flag) |
+| Image | `ghcr.io/dez-eng/ezcache:latest` |
 | Exposed port | `80` |
-| CPU / Memory | `0.5` / `128 MiB` |
-| Flag | leave empty — a dynamic flag is generated per team |
-| Attachments | optional: this source tree as a zip |
+| CPU / Memory | `5` (0.5 core) / `128` MB |
+| Flag Template | `flag{[TEAM_HASH]}` |
+| Content | `deploy/challenge.md` |
+| Hints | see `deploy/README.md` |
 
-For a dynamic flag GZCTF generates one flag per team from the game's flag
-template (e.g. `flag{[GUID]}`) and passes it to the container as the
-`GZCTF_FLAG` environment variable. Our `docker-entrypoint.sh` writes it to
-`/flag` with mode `0444`, so `www-data` can read it after RCE but the web app
-cannot serve it directly.
+GZCTF generates one flag per team from the challenge's flag template
+(`[TEAM_HASH]` 鈫?deterministic 12-hex-char team hash) and passes it to the
+container as the `GZCTF_FLAG` environment variable.
+`docker-entrypoint.sh` writes it to `/flag` with mode `0444`, so `www-data` can
+read it after RCE but the web app cannot serve it directly.
 
 Checklist:
 
-- [ ] image is pullable from the GZCTF host (`docker pull ghcr.io/<owner>/ezcache:latest`)
-- [ ] challenge type is container / dynamic flag, not static attachment
+- [ ] image is pullable from the GZCTF host (`docker pull ghcr.io/dez-eng/ezcache:latest`)
+- [ ] challenge type is `DynamicContainer`, not a static attachment
 - [ ] exposed port is `80`
-- [ ] after starting an instance: `docker exec <ctr> sh -c 'cat /flag'` shows the team flag
-- [ ] `curl http://<instance>/` returns the ezcache page
+- [ ] after starting an instance: `docker exec <ctr> cat /flag` shows the team flag
+- [ ] `python exploit/solve.py --url http://<instance>` prints that flag
+
+Step-by-step (UI and API script): [deploy/README.md](deploy/README.md).
 
 ## Layout
 
@@ -90,5 +92,12 @@ src/static/style.css   UI
 Dockerfile             php:8.1-apache
 docker-entrypoint.sh   GZCTF_FLAG -> /flag
 exploit/solve.py       reference exploit (stdlib only)
+deploy/                GZCTF deployment guide, challenge text, API script
 WRITEUP.md             solution + audit notes
 ```
+
+## Links
+
+- Repo: <https://github.com/dez-eng/ezcache>
+- Image: `ghcr.io/dez-eng/ezcache:latest`
+- GZCTF: <http://192.168.31.246/admin/games>
