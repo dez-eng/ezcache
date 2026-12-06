@@ -1,6 +1,7 @@
-﻿# syntax=docker/dockerfile:1
-
-FROM php:8.1-apache
+# Base image is overridable so the image can be built behind a registry mirror:
+#   docker build --build-arg BASE=docker.m.daocloud.io/library/php:8.1-apache .
+ARG BASE=php:8.1-apache
+FROM ${BASE}
 
 LABEL org.opencontainers.image.title="ezcache" \
       org.opencontainers.image.description="CTF: simple PHP code audit (unserialize gadget -> file write -> RCE)" \
