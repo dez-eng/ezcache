@@ -1,4 +1,4 @@
-﻿# ezcache
+# ezcache
 
 A tiny PHP cache service used as an **easy PHP code audit** challenge.
 Flag lives in `/flag`; the app never reads it directly.
