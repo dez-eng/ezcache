@@ -8,7 +8,7 @@
     "key 和 value 都是 public，拼出来的路径落在文档根目录里。"
   ],
   "flagTemplate": "flag{[TEAM_HASH]}",
-  "containerImage": "ghcr.io/dez-eng/ezcache:v2",
+  "containerImage": "ghcr.io/dez-eng/ezcache:v3",
   "exposePort": 80,
   "memoryLimit": 128,
   "cpuCount": 5,

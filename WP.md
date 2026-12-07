@@ -11,27 +11,24 @@ Apache 的文档根下，所以一个序列化对象 = 任意 PHP 文件写入 =
 
 ## 1. 信息收集
 
-打开题目只有一个极简页面：
+打开题目，页面顶部直接把**两个文件的全部源码**打出来了：
 
 ```
-ezcache
-一个很小的 PHP 缓存服务。
-
-[ base64(serialize($cache)) ] [warm]
-
+index.php
+---------
+<?php
+define('CACHE_DIR', ...);
 $cache = unserialize(base64_decode($_GET['data']));
+...
 
-· 源码: lib/Cache.php.txt
-· 缓存目录: /var/www/html/cache/
-· flag: /flag
+lib/Cache.php
+-------------
+<?php
+class Cache { public $key; public $value; function __destruct() { ... } }
 ```
 
-页面已经给了三个关键事实：入口参数 `data`、序列化、以及落地目录。
-源码可以通过 `/lib/Cache.php.txt` 直接读（题面故意把源码放在线上，方便审计）：
-
-```
-GET /lib/Cache.php.txt
-```
+往下一行是输入框（`?data=`），再下面两行事实：缓存目录
+`/var/www/html/cache/`、flag 在 `/flag`。没有别的页面，也不需要抓包或猜路径。
 
 ## 2. 源码审计
 

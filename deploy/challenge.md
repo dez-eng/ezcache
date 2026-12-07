@@ -1,13 +1,14 @@
-# ezcache
+# EzCache
 
-一个很小的 PHP 缓存服务，warm 接口把请求参数直接丢给 `unserialize()`：
+一个只有两个文件的 PHP 缓存服务，页面顶部就是它的全部源码。
+
+入口只有一行：
 
 ```php
 $cache = unserialize(base64_decode($_GET['data']));
 ```
 
-- 源码（在线只读）：`/lib/Cache.php.txt`
 - 缓存条目写在 `/var/www/html/cache/` 下
 - `flag` 在 `/flag`
 
-> 提示：整个项目只有一个类 `Cache`，它的 `__destruct()` 会用两个 public 属性拼出一个路径并写文件。
+审计源码，构造一个序列化对象，把 flag 读出来。

@@ -6,10 +6,16 @@ declare(strict_types=1);
  *
  * Warming an entry is one line:
  *     $cache = unserialize(base64_decode($_GET['data']));
- * The Cache class lives in lib/Cache.php (also readable at lib/Cache.php.txt).
  */
 define('CACHE_DIR', getenv('CACHE_DIR') ?: '/var/www/html/cache/');
 require __DIR__ . '/lib/Cache.php';
+
+$source = htmlspecialchars(
+    "index.php\n---------\n" . file_get_contents(__FILE__) .
+    "\n\nlib/Cache.php\n-------------\n" . file_get_contents(__DIR__ . '/lib/Cache.php'),
+    ENT_QUOTES,
+    'UTF-8'
+);
 
 $msg = '';
 if (isset($_GET['data'])) {
@@ -31,24 +37,19 @@ if (isset($_GET['data'])) {
     <title>ezcache</title>
 </head>
 <body>
-    <h1>ezcache</h1>
-    <p>一个很小的 PHP 缓存服务。</p>
+<pre><?= $source ?></pre>
 
-    <form method="get" autocomplete="off">
-        <input type="text" name="data" size="64" placeholder="base64(serialize($cache))">
-        <button type="submit">warm</button>
-    </form>
+<hr>
 
-    <?php if ($msg !== ''): ?>
-        <p><?= htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') ?></p>
-    <?php endif; ?>
+<form method="get" autocomplete="off">
+    <textarea name="data" rows="3" cols="80" placeholder="base64(serialize($cache))"></textarea><br>
+    <button type="submit">warm</button>
+</form>
 
-    <pre>$cache = unserialize(base64_decode($_GET['data']));</pre>
+<?php if ($msg !== ''): ?>
+    <p><?= htmlspecialchars($msg, ENT_QUOTES, 'UTF-8') ?></p>
+<?php endif; ?>
 
-    <ul>
-        <li>源码: <a href="lib/Cache.php.txt">lib/Cache.php.txt</a></li>
-        <li>缓存目录: /var/www/html/cache/</li>
-        <li>flag: /flag</li>
-    </ul>
+<p>cache: /var/www/html/cache/ &nbsp; flag: /flag</p>
 </body>
 </html>

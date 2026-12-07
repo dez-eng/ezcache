@@ -10,9 +10,9 @@ class, build one serialized object, get the flag.
 
 ## What players get
 
-Only the URL. The page is deliberately plain: a form that warms a cache entry,
-one visible line of code, a link to `/lib/Cache.php.txt`, and two facts (cache
-dir, flag path).
+Only the URL. The page is deliberately plain: **the full source of both files
+is printed at the top**, then a textarea that warms a cache entry, then the
+message line and two facts (cache dir, flag path). No separate source page.
 
 ## The one thing to find
 
@@ -74,7 +74,7 @@ Admin → Games → *your game* → Challenges → **Add**:
 | Title | `EzCache` |
 | Category | `Web` |
 | Type | **DynamicContainer** (per-team container + dynamic flag) |
-| Image | `ghcr.io/dez-eng/ezcache:v2` (version tag — the platform reuses a cached `latest`) |
+| Image | `ghcr.io/dez-eng/ezcache:v3` (version tag — the platform reuses a cached `latest`) |
 | Exposed port | `80` |
 | CPU / Memory / Storage | `5` (0.5 core) / `128` MB / `64` MB |
 | Flag Template | `flag{[TEAM_HASH]}` |
@@ -113,13 +113,13 @@ Notes from the live run:
 ## Layout
 
 ```
-src/index.php            plain page + unserialize entry point
+src/index.php            plain page: prints both sources, then the unserialize entry
 src/lib/Cache.php        the only class: __destruct -> file_put_contents
-src/lib/Cache.php.txt    same file, served read-only for the audit
 Dockerfile               php:8.1-apache
 docker-entrypoint.sh     GZCTF_FLAG -> /flag (0444)
 exploit/solve.py         reference exploit (stdlib only)
 deploy/                  GZCTF guide, challenge text, API helper
+WP.md                    player-facing writeup
 WRITEUP.md               audit + payload + fixes
 ```
 

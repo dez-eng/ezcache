@@ -1,7 +1,7 @@
 # 部署到 GZCTF
 
 目标平台：`http://192.168.31.246/admin/games`
-镜像：`ghcr.io/dez-eng/ezcache:latest`（公开，可匿名 pull）
+镜像：`ghcr.io/dez-eng/ezcache:v3`（公开，可匿名 pull）
 
 ## 已部署状态（2026-12-07 实测）
 
@@ -10,7 +10,7 @@
 | 字段 | 值 |
 | --- | --- |
 | Type / Category | `DynamicContainer` / `Web`，Is Enabled ✅ |
-| Container Image | `ghcr.io/dez-eng/ezcache:v2`（简化版：单类 gadget，直接写 shell。**别用 `latest`**：宿主机有本地缓存时不会重新 pull） |
+| Container Image | `ghcr.io/dez-eng/ezcache:v3`（简化版：源码直接打印在页面顶部，单类 gadget 直接写 shell。**别用 `latest`**：宿主机有本地缓存时不会重新 pull） |
 | Expose Port | `80` |
 | Memory / CPU / Storage | `128` MB / `5`（0.5 核）/ `64` MB |
 | Network Mode | `Open` |
