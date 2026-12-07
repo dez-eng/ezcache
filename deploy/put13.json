@@ -1,10 +1,10 @@
 {
   "title": "EzCache",
-  "content": "# EzCache\n\n一个很小的 PHP 缓存服务，warm 接口把请求参数直接丢给 `unserialize()`：\n\n```php\n$cache = unserialize(base64_decode($_GET['data']));\n```\n\n- 源码（在线只读）：`/lib/Cache.php.txt`\n- 缓存条目写在 `/var/www/html/cache/` 下\n- `flag` 在 `/flag`\n\n> 提示：整个项目只有一个类 `Cache`，它的 `__destruct()` 会用两个 public 属性拼出一个路径并写文件。\n",
+  "content": "# EzCache\n\n一个只有两个文件的 PHP 缓存服务，页面顶部就是它的全部源码。\n\n入口只有一行：\n\n```php\n$cache = unserialize(base64_decode($_GET['data']));\n```\n\n- 缓存条目写在 `/var/www/html/cache/` 下\n- `flag` 在 `/flag`\n\n审计源码，构造一个序列化对象，把 flag 读出来。",
   "category": "Web",
   "isEnabled": true,
   "hints": [
-    "整个项目只有 Cache 一个类，__destruct 会自动执行。",
+    "页面顶部就是全部源码，只有一个类 Cache，__destruct 会自动执行。",
     "key 和 value 都是 public，拼出来的路径落在文档根目录里。"
   ],
   "flagTemplate": "flag{[TEAM_HASH]}",

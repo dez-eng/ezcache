@@ -95,8 +95,8 @@ Step-by-step + API script + pitfalls: [deploy/README.md](deploy/README.md).
 | Challenge | `#13` — `EzCache`, Web, DynamicContainer, enabled |
 | Scoring | 200 fixed, difficulty 2.0, 2 hints |
 
-Verified 2026-12-07 on a platform test container (`192.168.31.246:32815`):
-`python exploit/solve.py --url http://192.168.31.246:32815` printed
+Verified 2026-12-07 on a platform test container (`192.168.31.246:32818`):
+`python exploit/solve.py --url http://192.168.31.246:32818` printed
 `flag{TestTeamHash}`; `/lib/Cache.php.txt` is served for the audit. Player
 instances receive one distinct flag each.
 
