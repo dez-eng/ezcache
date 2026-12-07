@@ -3,6 +3,31 @@
 目标平台：`http://192.168.31.246/admin/games`
 镜像：`ghcr.io/dez-eng/ezcache:latest`（公开，可匿名 pull）
 
+## 已部署状态（2026-12-07 实测）
+
+赛事 **#1 网络安全“技能比武”** 里的题目 **#13 `EzCache`**：
+
+| 字段 | 值 |
+| --- | --- |
+| Type / Category | `DynamicContainer` / `Web`，Is Enabled ✅ |
+| Container Image | `ghcr.io/dez-eng/ezcache:latest` |
+| Expose Port | `80` |
+| Memory / CPU / Storage | `128` MB / `5`（0.5 核）/ `64` MB |
+| Network Mode | `Open` |
+| Flag Template | `flag{[TEAM_HASH]}` |
+| Original Score / Rate / Difficulty | `200` / `1`（固定分）/ `2.0` |
+| Hints | 两条（见下表） |
+
+验证：`POST /api/edit/games/1/challenges/13/Container` 起测试容器
+→ `entry=192.168.31.246:32812`，`python exploit/solve.py --url http://192.168.31.246:32812`
+打印 `flag{TestTeamHash}`（平台按模板生成的测试 flag），随后 `DELETE` 同路径销毁。
+
+一键复现同状态：
+
+```bash
+python deploy/apply_gzctf.py --password '<管理员密码>'   # 登录 + PUT game 1 / challenge 13
+```
+
 ## 0. 先确认镜像在 GZCTF 宿主机上拉得到
 
 在 GZCTF 宿主机（不是你的开发机）执行：
@@ -87,8 +112,30 @@ python deploy/gzctf_add_challenge.py --base http://192.168.31.246 \
 
 | 现象 | 原因 / 处理 |
 | --- | --- |
+| `PUT .../challenges/{id}` 返回 400 `The model field is required.` | 请求体反序列化失败。`hints` 必须是**字符串数组**（`["提示一","提示二"]`），写成 `[{content:...}]` 会让整个 model 变成 null |
+| PowerShell 里 `curl.exe --data-binary '{"title":...}'` 报 `'t' is an invalid start of a property name` | PowerShell 会吞掉内层双引号；改用 `python deploy/apply_gzctf.py`（urllib 直发 UTF-8 JSON），或把 body 写进文件再 `--data-binary @file` |
 | 启动实例失败，日志 `pull access denied` | 镜像私有或宿主机网络拉不到 → 见第 0 节，或给 GZCTF 配 registry 凭据 |
+| 启动实例失败，日志 `TLS handshake timeout`（`pkg-containers.githubusercontent.com`） | GZCTF 宿主机到 GHCR blob 存储抖动，**重试即可**（实测第 3 次成功）；持续失败就 `docker load` 离线兜底 |
+| 启动实例失败，日志 `server gave HTTP response to HTTPS client` | 指向了明文 LAN registry（如 `192.168.31.171:5000/...`）。平台 docker 默认只讲 HTTPS，要么给宿主机加 `insecure-registries`，要么换 GHCR |
 | 页面 500 / 空白 | 容器内 `/var/www/html/cache` 不存在或不可写（entrypoint 会重建；若被覆盖请检查 chown） |
-| `cat /flag` 显示 `flag{GZCTF_dynamic_flag_test}` | 该实例是管理员测试容器，用的是测试 flag；队员实例才是队伍 flag |
+| `cat /flag` 显示 `flag{TestTeamHash}` | 该实例是管理员测试容器，用的是测试 flag；队员实例才是队伍 flag |
 | exp 写入成功但访问 `shell.php` 404 | `ExposePort` 不是 80，或题目没重启（改配置后需要重开实例） |
 | 队伍 flag 与预期格式不符 | `Flag Template` 必须是 `flag{[TEAM_HASH]}` 这类含占位符的模板；空模板会生成 `flag{GUID}` |
+
+## 5. 运维小抄（管理员 cookie 可直接复用）
+
+```bash
+# 登录（拿 cookie jar）
+curl.exe -s -c %TEMP%\ez_ck.txt -X POST http://192.168.31.246/api/account/login \
+  -H "Content-Type: application/json" --data-binary "@lg.json"
+
+# 起 / 停测试容器
+curl.exe -s -b %TEMP%\ez_ck.txt -X POST   http://192.168.31.246/api/edit/games/1/challenges/13/Container
+curl.exe -s -b %TEMP%\ez_ck.txt -X DELETE http://192.168.31.246/api/edit/games/1/challenges/13/Container
+
+# 看平台日志（拉镜像失败、容器创建失败都在这里）
+curl.exe -s -b %TEMP%\ez_ck.txt "http://192.168.31.246/api/admin/Logs?count=20&skip=0"
+```
+
+> 日志接口返回的 JSON 里 `time` 是毫秒时间戳，`msg` 是中文；在 PowerShell 里直接看会乱码，
+> 用 `python -c` 写进 UTF-8 文件再读，或直接用 `deploy/apply_gzctf.py` 同款 urllib。

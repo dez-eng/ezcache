@@ -23,7 +23,8 @@ under `/var/www/html/cache/`.
    with `../`.
 4. The single-pass `preg_replace('/<\?php/i', '', $data, 1)` can be bypassed by
    nesting the tag (`<?php<?php ...`).
-5. The written `.php` file lands in the Apache docroot 鈫?command execution 鈫?   `cat /flag`.
+5. The written `.php` file lands in the Apache docroot → command execution →
+   `cat /flag`.
 
 Full walkthrough: [WRITEUP.md](WRITEUP.md). Reference solver: [exploit/solve.py](exploit/solve.py).
 
@@ -53,7 +54,7 @@ credential, or be made public.
 
 ## GZCTF configuration
 
-Admin 鈫?Games 鈫?*your game* 鈫?Challenges 鈫?**Add**:
+Admin → Games → *your game* → Challenges → **Add**:
 
 | Field | Value |
 | --- | --- |
@@ -68,7 +69,7 @@ Admin 鈫?Games 鈫?*your game* 鈫?Challenges 鈫?**Add**:
 | Hints | see `deploy/README.md` |
 
 GZCTF generates one flag per team from the challenge's flag template
-(`[TEAM_HASH]` 鈫?deterministic 12-hex-char team hash) and passes it to the
+(`[TEAM_HASH]` → deterministic 12-hex-char team hash) and passes it to the
 container as the `GZCTF_FLAG` environment variable.
 `docker-entrypoint.sh` writes it to `/flag` with mode `0444`, so `www-data` can
 read it after RCE but the web app cannot serve it directly.
@@ -82,6 +83,42 @@ Checklist:
 - [ ] `python exploit/solve.py --url http://<instance>` prints that flag
 
 Step-by-step (UI and API script): [deploy/README.md](deploy/README.md).
+
+## Deployment status (verified on the live platform)
+
+| Field | Value |
+| --- | --- |
+| Platform | <http://192.168.31.246> (GZ::CTF) |
+| Game | `#1` 网络安全“技能比武” (individual, 1 member/team) |
+| Challenge | `#13` — `EzCache`, Web, **DynamicContainer**, enabled |
+| Image | `ghcr.io/dez-eng/ezcache:latest` |
+| Port / resources | `80`, 128 MB, `5` (0.5 CPU), 64 MB storage, network `Open` |
+| Scoring | 200 fixed (`minScoreRate: 1`, difficulty 2) |
+| Flag template | `flag{[TEAM_HASH]}` |
+
+Verified end-to-end on 2026-12-07: admin test container came up as
+`192.168.31.246:32812`, `python exploit/solve.py --url http://192.168.31.246:32812`
+printed `flag{TestTeamHash}` (the platform-generated test flag from the
+template). Player instances get one distinct `GZCTF_FLAG` each.
+
+Reproducing the same state from the repo:
+
+```bash
+python deploy/apply_gzctf.py --password '<admin password>'   # PUT game 1 / challenge 13
+# then start a test container (admin UI button, or):
+#   POST /api/edit/games/1/challenges/13/Container
+#   GET  /api/edit/games/1/challenges/13          -> testContainer.entry
+```
+
+Notes from the live run:
+
+- The GZCTF host pulls GHCR directly. The first two pulls died with
+  `TLS handshake timeout` on `pkg-containers.githubusercontent.com`; retrying the
+  same request succeeded. If it keeps failing, `docker save` the image and
+  `docker load` it on the host (offline route in `deploy/README.md`).
+- An HTTP registry on this LAN (`192.168.31.171:5000`) is rejected by the
+  platform's docker (`server gave HTTP response to HTTPS client`) unless the
+  host allows insecure registries — GHCR is the working route.
 
 ## Layout
 
