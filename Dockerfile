@@ -19,6 +19,9 @@ WORKDIR /var/www/html
 
 COPY src/ /var/www/html/
 
+# /lib/Cache.php is meant to be read, not executed: serve it as text/plain.
+COPY apache/lib-source.conf /etc/apache2/conf-enabled/zz-lib-source.conf
+
 # The service runs as www-data and manages its own files (cache + docroot).
 RUN mkdir -p /var/www/html/cache \
  && chown -R www-data:www-data /var/www/html \

@@ -10,9 +10,13 @@ class, build one serialized object, get the flag.
 
 ## What players get
 
-Only the URL. The page is deliberately plain: **the full source of both files
+Only the URL. The page is deliberately plain: **the full source of `index.php`
 is printed at the top**, then a textarea that warms a cache entry, then the
-message line and two facts (cache dir, flag path). No separate source page.
+message line and two facts (cache dir, flag path).
+
+`lib/Cache.php` is not inlined — `index.php` `require`s it, and that path is
+served back as `text/plain` (PHP execution disabled for that one file), so
+players read it at `GET /lib/Cache.php`.
 
 ## The one thing to find
 
@@ -95,10 +99,10 @@ Step-by-step + API script + pitfalls: [deploy/README.md](deploy/README.md).
 | Challenge | `#13` — `EzCache`, Web, DynamicContainer, enabled |
 | Scoring | 200 fixed, difficulty 2.0, 2 hints |
 
-Verified 2026-12-07 on a platform test container (`192.168.31.246:32818`):
-`python exploit/solve.py --url http://192.168.31.246:32818` printed
-`flag{TestTeamHash}`; `/lib/Cache.php.txt` is served for the audit. Player
-instances receive one distinct flag each.
+Verified on the live platform (test containers `:32818` then the final image):
+`python exploit/solve.py --url http://192.168.31.246:PORT` prints the
+platform-generated `flag{...}`, and `GET /lib/Cache.php` returns the gadget
+source as `text/plain`. Player instances receive one distinct flag each.
 
 Notes from the live run:
 
@@ -113,8 +117,9 @@ Notes from the live run:
 ## Layout
 
 ```
-src/index.php            plain page: prints both sources, then the unserialize entry
-src/lib/Cache.php        the only class: __destruct -> file_put_contents
+src/index.php            plain page: prints index.php source, then the unserialize entry
+src/lib/Cache.php        the only class: __destruct -> file_put_contents (served as source)
+apache/lib-source.conf   forces text/plain + engine off for /lib/Cache.php
 Dockerfile               php:8.1-apache
 docker-entrypoint.sh     GZCTF_FLAG -> /flag (0444)
 exploit/solve.py         reference exploit (stdlib only)

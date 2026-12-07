@@ -11,24 +11,27 @@ Apache 的文档根下，所以一个序列化对象 = 任意 PHP 文件写入 =
 
 ## 1. 信息收集
 
-打开题目，页面顶部直接把**两个文件的全部源码**打出来了：
+打开题目，页面顶部直接把 `index.php` 的全部源码打出来了：
 
 ```
 index.php
 ---------
 <?php
-define('CACHE_DIR', ...);
+define('CACHE_DIR', '/var/www/html/cache/');
+require __DIR__ . '/lib/Cache.php';          // <- 关键：被 require 的那个文件
 $cache = unserialize(base64_decode($_GET['data']));
 ...
-
-lib/Cache.php
--------------
-<?php
-class Cache { public $key; public $value; function __destruct() { ... } }
 ```
 
 往下一行是输入框（`?data=`），再下面两行事实：缓存目录
-`/var/www/html/cache/`、flag 在 `/flag`。没有别的页面，也不需要抓包或猜路径。
+`/var/www/html/cache/`、flag 在 `/flag`。
+
+源码里没给的 `lib/Cache.php` 不用猜：同路径直接访问就会原样返回源码
+（Apache 对这个文件关掉了 PHP 解析，强制 `text/plain`）：
+
+```bash
+curl http://<题目地址>/lib/Cache.php
+```
 
 ## 2. 源码审计
 
