@@ -10,7 +10,7 @@
 | 字段 | 值 |
 | --- | --- |
 | Type / Category | `DynamicContainer` / `Web`，Is Enabled ✅ |
-| Container Image | `ghcr.io/dez-eng/ezcache:latest` |
+| Container Image | `ghcr.io/dez-eng/ezcache:latest`（2026-12-07 起为简化版：单类 gadget，直接写 shell） |
 | Expose Port | `80` |
 | Memory / CPU / Storage | `128` MB / `5`（0.5 核）/ `64` MB |
 | Network Mode | `Open` |
@@ -66,7 +66,7 @@ gunzip -c ezcache.tar.gz | docker load
 | Is Enabled | ✅ |
 | Submission Limit | `0` |
 | Content | `deploy/challenge.md` 的内容 |
-| Hints | `路径检查只比较字符串前缀，没有解析真实路径。` / `过滤只执行了一次。` |
+| Hints | 「整个项目只有 Cache 一个类，__destruct 会自动执行。」/「key 和 value 都是 public，拼出来的路径落在文档根目录里。」 |
 
 > Type 一旦创建不能改，所以先选对 **DynamicContainer**；只有它会把每队的动态 flag 通过环境变量 `GZCTF_FLAG` 传进容器。
 
