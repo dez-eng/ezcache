@@ -124,6 +124,7 @@ apache/lib-source.conf   forces text/plain + engine off for /lib/Cache.php
 Dockerfile               php:8.1-apache
 docker-entrypoint.sh     GZCTF_FLAG -> /flag (0444)
 exploit/solve.py         reference exploit (stdlib only)
+exploit/solve.ps1        same two steps for Windows PowerShell (no curl)
 deploy/                  GZCTF guide, challenge text, API helper
 WP.md                    player-facing writeup
 WRITEUP.md               audit + payload + fixes
