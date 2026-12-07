@@ -78,7 +78,7 @@ Admin → Games → *your game* → Challenges → **Add**:
 | Title | `EzCache` |
 | Category | `Web` |
 | Type | **DynamicContainer** (per-team container + dynamic flag) |
-| Image | `ghcr.io/dez-eng/ezcache:v3` (version tag — the platform reuses a cached `latest`) |
+| Image | `ghcr.io/dez-eng/ezcache:v4` (version tag — the platform reuses a cached `latest`) |
 | Exposed port | `80` |
 | CPU / Memory / Storage | `5` (0.5 core) / `128` MB / `64` MB |
 | Flag Template | `flag{[TEAM_HASH]}` |
@@ -99,10 +99,11 @@ Step-by-step + API script + pitfalls: [deploy/README.md](deploy/README.md).
 | Challenge | `#13` — `EzCache`, Web, DynamicContainer, enabled |
 | Scoring | 200 fixed, difficulty 2.0, 2 hints |
 
-Verified on the live platform (test containers `:32818` then the final image):
+Verified on the live platform (`:32818` for v3, `:32820` for v4):
 `python exploit/solve.py --url http://192.168.31.246:PORT` prints the
 platform-generated `flag{...}`, and `GET /lib/Cache.php` returns the gadget
-source as `text/plain`. Player instances receive one distinct flag each.
+source as `text/plain` (engine off for that file only). Player instances
+receive one distinct flag each.
 
 Notes from the live run:
 
