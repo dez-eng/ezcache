@@ -74,7 +74,7 @@ Admin → Games → *your game* → Challenges → **Add**:
 | Title | `EzCache` |
 | Category | `Web` |
 | Type | **DynamicContainer** (per-team container + dynamic flag) |
-| Image | `ghcr.io/dez-eng/ezcache:latest` |
+| Image | `ghcr.io/dez-eng/ezcache:v2` (version tag — the platform reuses a cached `latest`) |
 | Exposed port | `80` |
 | CPU / Memory / Storage | `5` (0.5 core) / `128` MB / `64` MB |
 | Flag Template | `flag{[TEAM_HASH]}` |
@@ -95,9 +95,10 @@ Step-by-step + API script + pitfalls: [deploy/README.md](deploy/README.md).
 | Challenge | `#13` — `EzCache`, Web, DynamicContainer, enabled |
 | Scoring | 200 fixed, difficulty 2.0, 2 hints |
 
-Verified 2026-12-07 on a platform test container
-(`192.168.31.246:32812`): the solver printed the platform-generated
-`flag{...}`. Player instances receive one distinct flag each.
+Verified 2026-12-07 on a platform test container (`192.168.31.246:32815`):
+`python exploit/solve.py --url http://192.168.31.246:32815` printed
+`flag{TestTeamHash}`; `/lib/Cache.php.txt` is served for the audit. Player
+instances receive one distinct flag each.
 
 Notes from the live run:
 

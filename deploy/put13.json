@@ -1,14 +1,14 @@
 {
   "title": "EzCache",
-  "content": "# EzCache\n\n一个只有几十行的 PHP 缓存服务，warming 接口把请求参数直接交给了 `unserialize()`：\n\n```php\n$cache = unserialize(base64_decode($_GET['data']));\n```\n\n缓存条目写在 `/var/www/html/cache/`，服务以 `www-data` 身份运行，`flag` 在 `/flag`。\n\n让缓存服务替你写出一个能执行命令的文件，再把 flag 读走。\n\n> 提示：`Cache::__destruct()` 里的目录检查只是字符串前缀比较，过滤也只做了一次。\n",
+  "content": "# EzCache\n\n一个很小的 PHP 缓存服务，warm 接口把请求参数直接丢给 `unserialize()`：\n\n```php\n$cache = unserialize(base64_decode($_GET['data']));\n```\n\n- 源码（在线只读）：`/lib/Cache.php.txt`\n- 缓存条目写在 `/var/www/html/cache/` 下\n- `flag` 在 `/flag`\n\n> 提示：整个项目只有一个类 `Cache`，它的 `__destruct()` 会用两个 public 属性拼出一个路径并写文件。\n",
   "category": "Web",
   "isEnabled": true,
   "hints": [
-    "路径检查只比较字符串前缀，没有解析真实路径。",
-    "过滤只执行了一次替换。"
+    "整个项目只有 Cache 一个类，__destruct 会自动执行。",
+    "key 和 value 都是 public，拼出来的路径落在文档根目录里。"
   ],
   "flagTemplate": "flag{[TEAM_HASH]}",
-  "containerImage": "192.168.31.171:5000/ezcache:v1",
+  "containerImage": "ghcr.io/dez-eng/ezcache:v2",
   "exposePort": 80,
   "memoryLimit": 128,
   "cpuCount": 5,

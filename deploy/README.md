@@ -10,7 +10,7 @@
 | 字段 | 值 |
 | --- | --- |
 | Type / Category | `DynamicContainer` / `Web`，Is Enabled ✅ |
-| Container Image | `ghcr.io/dez-eng/ezcache:latest`（2026-12-07 起为简化版：单类 gadget，直接写 shell） |
+| Container Image | `ghcr.io/dez-eng/ezcache:v2`（简化版：单类 gadget，直接写 shell。**别用 `latest`**：宿主机有本地缓存时不会重新 pull） |
 | Expose Port | `80` |
 | Memory / CPU / Storage | `128` MB / `5`（0.5 核）/ `64` MB |
 | Network Mode | `Open` |
